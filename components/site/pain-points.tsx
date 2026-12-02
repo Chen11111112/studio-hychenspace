@@ -47,14 +47,17 @@ export function PainPoints({ dict }: { dict: Dictionary["pain"] }) {
         </div>
 
         {/* 整組一起進場：避免單張卡片透明時露出 gap 的底色 */}
-        <div data-reveal className="mt-14 grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-3">
+        <div
+          data-reveal
+          className="no-scrollbar -mx-4 mt-14 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-3 md:gap-px md:overflow-hidden md:rounded-xl md:border md:border-border md:bg-border md:px-0"
+        >
           {dict.items.map((p, i) => (
             <button
               key={p.title}
               type="button"
               onClick={() => setAfter((v) => !v)}
               data-spotlight
-              className="flex min-h-56 flex-col items-start gap-3 bg-background p-6 text-left md:p-8"
+              className="flex min-h-56 w-[82%] shrink-0 snap-start flex-col items-start gap-3 rounded-xl border border-border bg-background p-6 text-left md:w-auto md:rounded-none md:border-0 md:p-8"
             >
               <span className="flex w-full items-center justify-between">
                 <span className="font-mono text-micro text-subtle">0{i + 1}</span>

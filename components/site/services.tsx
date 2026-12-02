@@ -35,8 +35,10 @@ export function Services({ dict }: { dict: Dictionary["services"] }) {
               <article data-spotlight className="surface group/pillar relative flex h-full flex-col gap-8 overflow-hidden rounded-xl p-6 md:p-8">
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute -top-24 -right-24 size-64 rounded-full opacity-25 blur-3xl transition-opacity duration-700 group-hover/pillar:opacity-50"
-                  style={{ background: pillar.id === "system" ? "var(--color-brand)" : "var(--color-brand-accent)" }}
+                  className="pointer-events-none absolute -top-32 -right-32 size-80 rounded-full opacity-40 transition-opacity duration-700 group-hover/pillar:opacity-70"
+                  style={{
+                    background: `radial-gradient(circle, ${pillar.id === "system" ? "var(--color-brand)" : "var(--color-brand-accent)"}, transparent 65%)`,
+                  }}
                 />
                 <div className="flex flex-col gap-3">
                   <span className="font-mono text-micro tracking-[0.2em] text-subtle uppercase">{pillar.eyebrow}</span>
@@ -44,11 +46,14 @@ export function Services({ dict }: { dict: Dictionary["services"] }) {
                   <p className="text-body leading-relaxed text-muted-foreground">{pillar.description}</p>
                 </div>
 
-                <ul className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2">
+                <ul className="no-scrollbar -mx-6 flex snap-x snap-mandatory scroll-px-6 gap-2 overflow-x-auto px-6 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-px sm:overflow-hidden sm:rounded-lg sm:border sm:border-border sm:bg-border sm:px-0">
                   {pillar.items.map((item) => {
                     const Icon = icons[item.icon] ?? SparklesIcon;
                     return (
-                      <li key={item.title} className="group/item flex flex-col gap-2 bg-card p-4 transition-colors duration-300 hover:bg-secondary">
+                      <li
+                        key={item.title}
+                        className="group/item flex w-[68%] shrink-0 snap-start flex-col gap-2 rounded-lg border border-border bg-card p-4 transition-colors duration-300 hover:bg-secondary sm:w-auto sm:rounded-none sm:border-0"
+                      >
                         <Icon
                           className="size-5 text-brand-accent transition-transform duration-500 ease-token group-hover/item:-translate-y-0.5 group-hover/item:scale-110"
                           strokeWidth={1.6}

@@ -12,12 +12,22 @@ import * as THREE from "three";
  * - 在主視覺任意空白處點擊 → 從點擊位置擴散出一圈資料脈衝
  */
 
-const GRID = 22;
 const LAYERS = 3;
-const SPACING = 0.17;
 const LAYER_GAP = 0.85;
-const COUNT = GRID * GRID * LAYERS;
 const MORPH_DURATION = 2.6; // 秒
+/** 系統平面的邊長（世界座標），不論格點多寡都維持一樣大 */
+const PLANE_SIZE = 21 * 0.17;
+
+/**
+ * 效能分級：觸控 / 窄螢幕裝置用較少的點、較低解析度、30fps，
+ * 桌機維持完整效果。
+ */
+function getQuality() {
+  const lowPower = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
+  return lowPower
+    ? { grid: 15, pixelRatio: 1, antialias: false, fps: 30, size: 52 }
+    : { grid: 22, pixelRatio: Math.min(window.devicePixelRatio, 2), antialias: true, fps: 60, size: 44 };
+}
 
 const vertexShader = /* glsl */ `
   uniform float uProgress;
@@ -107,7 +117,9 @@ function readTokenColor(name: string, fallback: string) {
   }
 }
 
-function buildGeometry() {
+function buildGeometry(GRID: number) {
+  const SPACING = PLANE_SIZE / (GRID - 1);
+  const COUNT = GRID * GRID * LAYERS;
   const chaos = new Float32Array(COUNT * 3);
   const order = new Float32Array(COUNT * 3);
   const random = new Float32Array(COUNT);
@@ -148,7 +160,7 @@ function buildGeometry() {
 
 function buildLayerFrames(colorA: THREE.Color, colorB: THREE.Color) {
   const group = new THREE.Group();
-  const size = (GRID - 1) * SPACING + 0.24;
+  const size = PLANE_SIZE + 0.24;
   for (let l = 0; l < LAYERS; l++) {
     const plane = new THREE.PlaneGeometry(size, size);
     const edges = new THREE.EdgesGeometry(plane);
@@ -178,15 +190,16 @@ export default function HeroScene({ className }: { className?: string }) {
     // 互動範圍：整個主視覺區塊（canvas 本身在文字底下）
     const area = container.parentElement ?? container;
 
+    const quality = getQuality();
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
+      renderer = new THREE.WebGLRenderer({ antialias: quality.antialias, alpha: true, powerPreference: "low-power" });
     } catch {
       return;
     }
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const pixelRatio = Math.min(window.devicePixelRatio, 2);
+    const pixelRatio = quality.pixelRatio;
     renderer.setPixelRatio(pixelRatio);
     renderer.setClearColor(0x000000, 0);
     renderer.domElement.style.width = "100%";
@@ -202,7 +215,7 @@ export default function HeroScene({ className }: { className?: string }) {
     const colorB = readTokenColor("--color-accent", "#7170ff");
     const colorPulse = readTokenColor("--color-gray-900", "#d0d6e0");
 
-    const geometry = buildGeometry();
+    const geometry = buildGeometry(quality.grid);
     const material = new THREE.ShaderMaterial({
       vertexShader,
       fragmentShader,
@@ -212,7 +225,7 @@ export default function HeroScene({ className }: { className?: string }) {
       uniforms: {
         uProgress: { value: reduceMotion ? 1 : 0 },
         uTime: { value: 0 },
-        uSize: { value: 44 },
+        uSize: { value: quality.size },
         uPixelRatio: { value: pixelRatio },
         uColorA: { value: colorA },
         uColorB: { value: colorB },
@@ -295,9 +308,11 @@ export default function HeroScene({ className }: { className?: string }) {
     io.observe(container);
 
     let last = performance.now();
+    const frameInterval = 1000 / quality.fps;
     const tick = () => {
       frameId = requestAnimationFrame(tick);
       const now = performance.now();
+      if (now - last < frameInterval - 1) return;
       const delta = Math.min((now - last) / 1000, 0.1);
       last = now;
       if (!visible) return;

@@ -12,7 +12,7 @@ export function About({ dict }: { dict: Dictionary["about"] }) {
     <section id="about" className="relative isolate overflow-hidden border-t border-border py-24 md:py-32">
       <div
         aria-hidden
-        className="absolute top-1/4 left-[-15%] -z-10 size-[560px] rounded-full opacity-20 blur-[120px]"
+        className="absolute top-1/4 left-[-15%] -z-10 size-[560px] rounded-full opacity-20"
         style={{ background: "radial-gradient(circle, var(--color-brand), transparent 65%)" }}
       />
       <div className="mx-auto max-w-6xl px-4 md:px-6">
@@ -84,9 +84,12 @@ export function About({ dict }: { dict: Dictionary["about"] }) {
 
             <div data-reveal className="flex flex-col gap-4">
               <span className="font-mono text-micro tracking-[0.2em] text-subtle uppercase">{dict.principlesTitle}</span>
-              <ol className="flex flex-col">
+              <ol className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 md:mx-0 md:flex-col md:gap-0 md:overflow-visible md:px-0">
                 {dict.principles.map((p, i) => (
-                  <li key={p.title} className="group grid grid-cols-[auto_1fr] gap-x-5 border-t border-border py-5 last:border-b">
+                  <li
+                    key={p.title}
+                    className="group grid w-[78%] shrink-0 snap-start grid-cols-[auto_1fr] gap-x-4 rounded-xl border border-border bg-card p-5 md:w-auto md:gap-x-5 md:rounded-none md:border-0 md:border-t md:bg-transparent md:px-0 md:py-5 md:last:border-b"
+                  >
                     <span className="pt-0.5 font-mono text-micro text-brand-accent">0{i + 1}</span>
                     <span className="flex flex-col gap-1.5">
                       <span className="text-body-lg font-medium transition-colors duration-300 group-hover:text-brand-accent">{p.title}</span>

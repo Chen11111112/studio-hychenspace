@@ -298,7 +298,7 @@ function deckStyle(depth: number, total: number): React.CSSProperties {
   if (leaving) return { transform: "translate3d(0,56px,40px) scale(1.03) rotateX(-6deg)", opacity: 0, zIndex: 40 };
   if (depth === 1) return { transform: "translate3d(0,-24px,-40px) scale(0.94)", opacity: 0.55, zIndex: 20 };
   if (depth === 2) return { transform: "translate3d(0,-46px,-80px) scale(0.88)", opacity: 0.25, zIndex: 10 };
-  return { transform: "translate3d(0,-60px,-120px) scale(0.84)", opacity: 0, zIndex: 0 };
+  return { transform: "translate3d(0,-60px,-120px) scale(0.84)", opacity: 0, zIndex: 0, visibility: "hidden" };
 }
 
 function DeckCard({
@@ -358,7 +358,7 @@ function DeckCard({
     <div
       aria-hidden={!front}
       className={cn(
-        "group/deck absolute inset-x-0 top-0 origin-top transition-[transform,opacity] duration-700 ease-token will-change-transform",
+        "group/deck absolute inset-x-0 top-0 origin-top transition-[transform,opacity] duration-700 ease-token",
         !front && "pointer-events-none",
         peeking && "pointer-events-auto cursor-pointer",
       )}
@@ -389,7 +389,7 @@ function PlaceholderCover({ label }: { label: string }) {
   return (
     <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden bg-background">
       <div aria-hidden className="bg-grid absolute inset-0 opacity-60" />
-      <div aria-hidden className="absolute inset-x-0 -bottom-1/2 h-full rounded-full opacity-30 blur-3xl" style={{ background: "var(--color-brand)" }} />
+      <div aria-hidden className="absolute inset-x-0 -bottom-1/2 h-full opacity-40" style={{ background: "radial-gradient(ellipse at center, var(--color-brand), transparent 65%)" }} />
       <div aria-hidden className="absolute inset-0 grid grid-cols-8 place-items-center gap-3 p-10 opacity-70">
         {Array.from({ length: 24 }).map((_, i) => (
           <span

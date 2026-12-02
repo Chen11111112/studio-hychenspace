@@ -11,7 +11,7 @@ export function Contact({ locale, email, dict }: { locale: Locale; email: string
     <section id="contact" className="relative isolate overflow-hidden border-t border-border py-24 md:py-32">
       <div
         aria-hidden
-        className="absolute bottom-[-30%] left-[-10%] -z-10 size-[640px] rounded-full opacity-25 blur-[120px]"
+        className="absolute bottom-[-30%] left-[-10%] -z-10 size-[640px] rounded-full opacity-25"
         style={{ background: "radial-gradient(circle, var(--color-brand-accent), transparent 65%)" }}
       />
       <div className="mx-auto grid max-w-6xl gap-12 px-4 md:grid-cols-[1fr_1.3fr] md:px-6">

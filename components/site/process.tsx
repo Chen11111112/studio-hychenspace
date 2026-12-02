@@ -15,6 +15,15 @@ export function Process({ dict }: { dict: Dictionary["process"] }) {
   const [touched, setTouched] = useState(false);
   const [inView, setInView] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+
+  // 手機橫滑列：目前步驟自動捲到可見位置（只捲水平方向，不影響頁面）
+  useEffect(() => {
+    const row = tabsRef.current;
+    if (!row || row.scrollWidth <= row.clientWidth) return;
+    const tab = row.querySelectorAll<HTMLElement>('[role="tab"]')[active];
+    if (tab) row.scrollTo({ left: tab.offsetLeft - 16, behavior: "smooth" });
+  }, [active]);
 
   useEffect(() => {
     const el = ref.current;
@@ -56,7 +65,12 @@ export function Process({ dict }: { dict: Dictionary["process"] }) {
             />
           </div>
 
-          <div role="tablist" aria-label={dict.title} className="grid gap-2 md:grid-cols-5 md:gap-4">
+          <div
+            ref={tabsRef}
+            role="tablist"
+            aria-label={dict.title}
+            className="no-scrollbar relative -mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-5 md:gap-4 md:overflow-visible md:px-0"
+          >
             {steps.map((s, i) => {
               const isActive = i === active;
               const done = i < active;
@@ -72,7 +86,7 @@ export function Process({ dict }: { dict: Dictionary["process"] }) {
                   onMouseEnter={() => select(i)}
                   onFocus={() => select(i)}
                   className={cn(
-                    "group flex items-center gap-4 rounded-lg p-3 text-left transition-colors duration-300 md:flex-col md:items-center md:text-center",
+                    "group flex shrink-0 snap-start items-center gap-3 rounded-lg border border-border p-3 pr-4 text-left transition-colors duration-300 md:flex-col md:items-center md:gap-4 md:border-0 md:pr-3 md:text-center",
                     isActive ? "bg-card" : "hover:bg-card/60",
                   )}
                 >

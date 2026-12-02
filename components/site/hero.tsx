@@ -31,8 +31,8 @@ export function Hero({ dict }: { dict: Dictionary }) {
       <div aria-hidden className="bg-grid absolute inset-0 -z-20 [mask-image:radial-gradient(ellipse_70%_60%_at_60%_40%,black,transparent)]" />
       <div
         aria-hidden
-        className="absolute top-[-10%] right-[-10%] -z-20 size-[720px] rounded-full opacity-40 blur-[120px]"
-        style={{ background: "radial-gradient(circle, var(--color-brand) 0%, transparent 65%)" }}
+        className="absolute top-[-10%] right-[-10%] -z-20 size-[720px] rounded-full opacity-40"
+        style={{ background: "radial-gradient(circle, var(--color-brand) 0%, transparent 60%)" }}
       />
 
       <HeroCanvas className="absolute inset-0 -z-10 opacity-35 sm:opacity-60 md:opacity-100" />

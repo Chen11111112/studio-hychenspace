@@ -242,6 +242,14 @@ html.reveal-ready [data-reveal]:not(.is-revealed) {
   }
 }
 
+/* ---------- 行動版橫向滑動列 ---------- */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* ---------- 技術跑馬燈 ---------- */
 @keyframes hyc-marquee {
   to {
