@@ -1,26 +1,266 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+/* 設計 token（Linear 風格，深色）— 所有顏色 / 字級 / 圓角的唯一來源 */
+@import "../_token.css";
 
+@custom-variant dark (&:is(.dark *));
+
+/*
+  shadcn/ui 語意變數 → 對應到 _token.css。
+  _token.css 未分層（unlayered），會覆寫 Tailwind 在 @layer theme 內輸出的同名變數，
+  所以這裡引用 var(--color-*) 時永遠拿到 token 的值。
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: var(--color-background);
+  --foreground: var(--color-foreground);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-foreground);
+  --popover: var(--color-surface);
+  --popover-foreground: var(--color-foreground);
+  --primary: var(--color-primary);
+  --primary-foreground: var(--color-primary-foreground);
+  --secondary: var(--color-gray-200);
+  --secondary-foreground: var(--color-foreground);
+  --muted: var(--color-gray-100);
+  --muted-foreground: var(--color-muted);
+  --accent: var(--color-gray-200);
+  --accent-foreground: var(--color-foreground);
+  --destructive: var(--color-error);
+  --border: var(--color-border);
+  --input: var(--color-border);
+  --ring: var(--color-primary);
+  --radius: var(--radius-lg);
+
+  /* 品牌延伸色（避免與 shadcn 的 accent 混用） */
+  --brand: var(--color-primary);
+  --brand-accent: var(--color-accent);
+  --brand-success: var(--color-success);
+  --subtle: var(--color-gray-400);
+  --soft: var(--color-gray-900);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-success: var(--brand-success);
+  --color-subtle: var(--subtle);
+  --color-soft: var(--soft);
+
+  --font-sans: var(--font-inter), "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-heading: var(--font-inter), "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+
+  /* token 字級 */
+  --text-display: var(--font-size-3xl);
+  --text-title: var(--font-size-2xl);
+  --text-heading: var(--font-size-xl);
+  --text-body-lg: var(--font-size-lg);
+  --text-body: var(--font-size-base);
+  --text-caption: var(--font-size-sm);
+  --text-micro: var(--font-size-xs);
+
+  --ease-token: var(--easing);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply scroll-smooth font-sans;
+    scroll-padding-top: 5.5rem;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: var(--font-size-base);
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--brand) 45%, transparent);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* 標題漸層（Linear 風格：亮白 → 灰） */
+  .text-gradient {
+    background: linear-gradient(180deg, var(--color-foreground) 30%, color-mix(in oklab, var(--color-foreground) 55%, transparent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .text-gradient-brand {
+    background: linear-gradient(90deg, var(--brand) 0%, var(--brand-accent) 50%, var(--soft) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* 細格線背景 */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--color-border) 70%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--color-border) 70%, transparent) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  /* 卡片頂部高光邊 */
+  .surface {
+    background: linear-gradient(180deg, color-mix(in oklab, var(--color-surface) 85%, transparent), color-mix(in oklab, var(--color-background) 90%, transparent));
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+/* ---------- Hy.C 專屬游標 ---------- */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+html.has-custom-cursor :is(input:not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]) {
+  cursor: text !important;
+}
+.hyc-cursor {
+  display: none;
+}
+html.has-custom-cursor .hyc-cursor {
+  display: block;
+}
+.hyc-cursor-ring,
+.hyc-cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  will-change: transform;
+}
+.hyc-cursor-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in oklab, var(--soft) 55%, transparent);
+  transition:
+    opacity 200ms var(--easing),
+    background-color 240ms var(--easing),
+    border-color 240ms var(--easing);
+}
+.hyc-cursor-ring[data-mode="link"] {
+  border-color: color-mix(in oklab, var(--brand-accent) 85%, transparent);
+  background: color-mix(in oklab, var(--brand-accent) 10%, transparent);
+}
+.hyc-cursor-ring[data-mode="view"] {
+  border-color: transparent;
+  background: var(--brand);
+  box-shadow: 0 12px 40px -8px color-mix(in oklab, var(--brand) 70%, transparent);
+}
+.hyc-cursor-ring:is([data-mode="hidden"], [data-mode="text"]),
+.hyc-cursor-dot:is([data-mode="hidden"], [data-mode="text"], [data-mode="view"]) {
+  opacity: 0;
+}
+/* 方形句點：取自 Hy.C 字標 */
+.hyc-cursor-dot {
+  width: 7px;
+  height: 7px;
+  background: #fff;
+  mix-blend-mode: difference;
+  transition: opacity 160ms var(--easing);
+}
+.hyc-cursor-label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.04em;
+  color: var(--color-primary-foreground);
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity 200ms var(--easing),
+    transform 300ms var(--easing);
+}
+.hyc-cursor-ring[data-mode="view"] .hyc-cursor-label {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ---------- 聚光燈卡片 ---------- */
+[data-spotlight] {
+  position: relative;
+  isolation: isolate;
+}
+[data-spotlight]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in oklab, var(--brand-accent) 14%, transparent),
+    transparent 45%
+  );
+  transition: opacity 300ms var(--easing);
+}
+[data-spotlight][data-spot-active]::after {
+  opacity: 1;
+}
+
+/* ---------- 捲動進場 ---------- */
+[data-reveal] {
+  transition:
+    opacity 800ms var(--easing),
+    transform 800ms var(--easing);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+html.reveal-ready [data-reveal]:not(.is-revealed) {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+}
+
+/* 流程自動輪播的計時條 */
+@keyframes hyc-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- 技術跑馬燈 ---------- */
+@keyframes hyc-marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee-track {
+  width: max-content;
+  animation: hyc-marquee 36s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-track {
+    animation: none;
+  }
 }
