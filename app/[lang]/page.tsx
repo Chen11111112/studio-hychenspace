@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { RevealObserver } from "@/components/interactions/reveal-observer";
+import { About } from "@/components/site/about";
 import { Contact } from "@/components/site/contact";
 import { Faq } from "@/components/site/faq";
 import { Hero } from "@/components/site/hero";
@@ -26,6 +27,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <PainPoints dict={dict.pain} />
         <Services dict={dict.services} />
         <Process dict={dict.process} />
+        <About dict={dict.about} />
         <Faq dict={dict.faq} />
         <Contact locale={lang} email={dict.brand.email} dict={dict.contact} />
       </main>
