@@ -3,10 +3,21 @@ import { ContactForm } from "@/components/site/contact-form";
 import { EmailCard } from "@/components/site/email-card";
 import { SectionHeading } from "@/components/site/section-heading";
 import type { Dictionary, Locale } from "@/lib/i18n";
+import type { PlanId } from "@/lib/pricing";
 
 const promiseIcons = [MessageSquareTextIcon, Clock3Icon, ShieldCheckIcon];
 
-export function Contact({ locale, email, dict }: { locale: Locale; email: string; dict: Dictionary["contact"] }) {
+export function Contact({
+  locale,
+  email,
+  dict,
+  planNames,
+}: {
+  locale: Locale;
+  email: string;
+  dict: Dictionary["contact"];
+  planNames: Record<PlanId, string>;
+}) {
   return (
     <section id="contact" className="relative isolate overflow-hidden border-t border-border py-24 md:py-32">
       <div
@@ -35,7 +46,7 @@ export function Contact({ locale, email, dict }: { locale: Locale; email: string
           </div>
         </div>
         <div data-reveal>
-          <ContactForm locale={locale} dict={dict.form} />
+          <ContactForm locale={locale} dict={dict.form} planNames={planNames} />
         </div>
       </div>
     </section>

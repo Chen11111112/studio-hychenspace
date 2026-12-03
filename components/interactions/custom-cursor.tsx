@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
 /**
  * Hy.C 專屬游標
@@ -26,7 +27,12 @@ export function CustomCursor({ viewLabel }: { viewLabel: string }) {
   const ringRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
 
+  const pathname = usePathname();
+  // 示範店家網站是「別人的品牌」，維持系統游標
+  const disabled = pathname.includes("/demo/");
+
   useEffect(() => {
+    if (disabled) return;
     const dot = dotRef.current;
     const ring = ringRef.current;
     const label = labelRef.current;
@@ -112,6 +118,11 @@ export function CustomCursor({ viewLabel }: { viewLabel: string }) {
         cur.x = mouse.x;
         cur.y = mouse.y;
       }
+      // 指標移進 iframe 後父頁收不到事件，先把游標藏起來
+      if ((e.target as Element).tagName === "IFRAME") {
+        setMode("hidden");
+        return;
+      }
       resolve(e.target as Element);
 
       // 磁吸
@@ -180,6 +191,8 @@ export function CustomCursor({ viewLabel }: { viewLabel: string }) {
     window.addEventListener("pointerup", onUp, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
+    // 點進 iframe 時焦點離開父頁
+    window.addEventListener("blur", onLeave);
     loop();
 
     return () => {
@@ -189,10 +202,11 @@ export function CustomCursor({ viewLabel }: { viewLabel: string }) {
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("scroll", onScroll);
       document.documentElement.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("blur", onLeave);
       releaseMagnet();
       root.classList.remove("has-custom-cursor");
     };
-  }, [viewLabel]);
+  }, [viewLabel, disabled]);
 
   return (
     <div aria-hidden className="hyc-cursor">

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { RevealObserver } from "@/components/interactions/reveal-observer";
+import { PricingTeaser } from "@/components/pricing/pricing-teaser";
 import { About } from "@/components/site/about";
 import { Contact } from "@/components/site/contact";
 import { Faq } from "@/components/site/faq";
@@ -26,12 +27,22 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <Work dict={dict.work} />
         <PainPoints dict={dict.pain} />
         <Services dict={dict.services} />
+        <PricingTeaser locale={lang} dict={dict.pricingTeaser} pricing={dict.pricing} />
         <Process dict={dict.process} />
         <About dict={dict.about} />
         <Faq dict={dict.faq} />
-        <Contact locale={lang} email={dict.brand.email} dict={dict.contact} />
+        <Contact
+          locale={lang}
+          email={dict.brand.email}
+          dict={dict.contact}
+          planNames={{
+            starter: dict.pricing.plans.starter.name,
+            booking: dict.pricing.plans.booking.name,
+            custom: dict.pricing.plans.custom.name,
+          }}
+        />
       </main>
-      <SiteFooter dict={dict} />
+      <SiteFooter dict={dict} locale={lang} />
       <RevealObserver />
     </>
   );

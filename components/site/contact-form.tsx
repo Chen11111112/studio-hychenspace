@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { CheckCircle2Icon, Loader2Icon, SendIcon } from "lucide-react";
 import { toast } from "sonner";
 import { submitContact } from "@/app/actions/contact";
@@ -11,6 +11,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { budgetValues, initialContactState, serviceValues, type ContactState } from "@/lib/contact";
 import type { Dictionary, Locale } from "@/lib/i18n";
+import { plans, type PlanId } from "@/lib/pricing";
+import { useClientSnapshot } from "@/lib/use-client-snapshot";
+
+const getPlanParam = () => new URLSearchParams(window.location.search).get("plan");
 
 type FormDict = Dictionary["contact"]["form"];
 
@@ -23,12 +27,22 @@ function FieldError({ id, messages }: { id: string; messages?: string[] }) {
   );
 }
 
-export function ContactForm({ locale, dict }: { locale: Locale; dict: FormDict }) {
+export function ContactForm({ locale, dict, planNames }: { locale: Locale; dict: FormDict; planNames: Record<PlanId, string> }) {
   const [formKey, setFormKey] = useState(0);
-  return <ContactFormInner key={formKey} locale={locale} dict={dict} onReset={() => setFormKey((k) => k + 1)} />;
+  return <ContactFormInner key={formKey} locale={locale} dict={dict} planNames={planNames} onReset={() => setFormKey((k) => k + 1)} />;
 }
 
-function ContactFormInner({ locale, dict, onReset }: { locale: Locale; dict: FormDict; onReset: () => void }) {
+function ContactFormInner({
+  locale,
+  dict,
+  planNames,
+  onReset,
+}: {
+  locale: Locale;
+  dict: FormDict;
+  planNames: Record<PlanId, string>;
+  onReset: () => void;
+}) {
   const [state, formAction, pending] = useActionState(async (prev: ContactState, formData: FormData) => {
     const next = await submitContact(prev, formData);
     if (next.status === "success") toast.success(dict.successToast);
@@ -37,7 +51,17 @@ function ContactFormInner({ locale, dict, onReset }: { locale: Locale; dict: For
   }, initialContactState);
 
   // Select 以受控方式管理，避免 React 表單重設時與 Radix 狀態不同步
-  const [service, setService] = useState("");
+  // 從方案頁「詢問這個方案」進來（?plan=starter）：預選服務並預填一句訊息
+  const planId = useClientSnapshot(getPlanParam);
+  const plan = plans.find((p) => p.id === planId);
+  const [pickedService, setService] = useState<string | null>(null);
+  const service = pickedService ?? plan?.service ?? "";
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const el = messageRef.current;
+    if (plan && el && !el.value) el.value = dict.planPrefill.replace("{plan}", planNames[plan.id]) + "\n";
+  }, [plan, dict.planPrefill, planNames]);
   const [budget, setBudget] = useState("");
 
   if (state.status === "success") {
@@ -163,6 +187,7 @@ function ContactFormInner({ locale, dict, onReset }: { locale: Locale; dict: For
       <div className="flex flex-col gap-2">
         <Label htmlFor="message">{dict.message} *</Label>
         <Textarea
+          ref={messageRef}
           id="message"
           name="message"
           rows={5}

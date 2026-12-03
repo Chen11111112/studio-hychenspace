@@ -7,6 +7,7 @@
 
 export type ProjectId =
   | "vghtpeEmergency"
+  | "amechen"
   | "eshachem"
   | "bircWebsite"
   | "smartLocker"
@@ -38,6 +39,16 @@ export const projects: Project[] = [
     // 系統畫面含病患資料，不對外連結
     url: null,
     host: null,
+  },
+  // 院內系統，不公開畫面與連結（與急診系統同為臺北榮總專案，放在一起）
+  { id: "cytopathology", category: "system", image: null, url: null, host: null },
+  {
+    id: "amechen",
+    category: "website",
+    // 縮圖取自「店舗案內」區塊（店名書法字、店面與店內照片、直書菜單），比整頁照片的主視覺更能看出網站設計
+    image: shot("amechen", 1600),
+    url: "https://amechen.vercel.app/",
+    host: "amechen.vercel.app",
   },
   {
     id: "eshachem",
@@ -75,6 +86,4 @@ export const projects: Project[] = [
     url: "https://birc-support.ntubimdbirc.tw/lab-practice",
     host: "birc-support.ntubimdbirc.tw",
   },
-  // 網站目前離線，待恢復後補截圖與連結
-  { id: "cytopathology", category: "system", image: null, url: null, host: null },
 ];
